@@ -8,6 +8,12 @@ sourceSets {
     }
 }
 
+kotlin {
+    sourceSets.all {
+        languageSettings.optIn("kotlin.ExperimentalStdlibApi")
+    }
+}
+
 tasks {
     wrapper {
         gradleVersion = "9.9.3"
