@@ -94,7 +94,7 @@ fun main() {
 //    check(part2(test2) == 33)
     check(part2(test3) == 55)
 //    check(part2(test4) == 103)
-    val input = readInput("Day02").first()
+    val input = readInputAsLines("Day02").first()
     part1(input).println()
     part2(input).println()
 }

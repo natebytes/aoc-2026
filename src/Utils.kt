@@ -6,7 +6,8 @@ import kotlin.io.path.readText
 /**
  * Reads lines from the given input txt file.
  */
-fun readInput(name: String) = Path("src/$name.txt").readText().trim().lines()
+fun readInputAsLines(name: String) = Path("src/$name.txt").readText().trim().lines()
+fun readInputAsString(name: String) = Path("src/$name.txt").readText().trim()
 
 /**
  * Converts string to md5 hash.
