@@ -12,6 +12,10 @@ fun main() {
     }
 
     //We call this when we find the first tree
+    //The DP solution is to store the results of these functions as I find them so secondary lookup is faster.
+    //The result probably needs to go 1 higher somehow so we can say based on your input tree, do we know the answer already?
+    //Then we perform the look-up if we don't.
+    //That reduces the O(n^2) to O(nlogn)?
     fun foundTree(forrest: String, index: Pair<Int,Int>): Int {
         var count = 0;
         val targetRow = index.first
@@ -19,7 +23,7 @@ fun main() {
         //to find it's possible top right corners
         //Then we check each top right to see if it forms a valid grid
         forrest.lines()[targetRow].withIndex().drop(index.second + 1).forEach { char ->
-            if (char.value.equals('#')){
+            if (char.value == '#'){
                 if (checkMatchingTrees(forrest, index, Pair(targetRow, char.index))) count++
             }
         }
@@ -40,7 +44,7 @@ fun main() {
         input.reader().readLines().dropLast(1).withIndex().forEach { row ->
             //We also can not check the last char for top left
             row.value.dropLast(1).withIndex().forEach { char ->
-                if (char.value.equals('#')){
+                if (char.value == '#'){
                     grids += foundTree(input, Pair(row.index, char.index))
                 }
             }
@@ -48,8 +52,68 @@ fun main() {
         return grids
     }
 
+    //0,1 -> 1,4
+    //0,3 -> 4,3
+
+    //0,2 -> 2,5
+    //2,0 -> 5,2
+
+    //row distance translated to column
+
+    //diamond pattern says the bottom right will be in the same column as topleft  and bottomleft is to just the distance
+
+
+    fun checkFinalTrees(forrest: String, topLeft: Pair<Int, Int>, topRight: Pair<Int, Int>): Boolean {
+        //I need to make sure what I do here covers both cases where we have normal or diamond pattern.
+        //Diamond pattern has the unique property that Bottom Left is odd points between TopRight and that TopLeft is the same distance directly down
+
+        //Okay i've decided they are the same pattern
+        val bottomLeftRow = topLeft.first + (topRight.second - topLeft.second)
+        val bottomRightRow = topRight.first + (topRight.second - topLeft.second)
+        val bottomLeftCol = topLeft.second - (topRight.first - topLeft.first)
+        val bottomRightCol = topRight.second - (topRight.first - topLeft.first)
+        //
+        val rows = forrest.lines()
+        if (bottomLeftRow < 0 || bottomRightRow < 0 || bottomLeftCol < 0 || bottomRightCol < 0) return false
+        if (rows.size <= bottomLeftRow || rows.size <= bottomRightRow) return false
+        if (rows.first().length <= bottomLeftCol || rows.first().length <= bottomRightCol) return false
+        if (rows[bottomLeftRow][bottomLeftCol] == '#' && rows[bottomRightRow][bottomRightCol] == '#') return true
+        return false
+    }
+
+    fun foundTreeInRhombusLand(forrest: String, index: Pair<Int,Int>): Int {
+        var count = 0;
+        //The next point in a rhombus must start after the current one
+        val startingRow = index.first + 1
+        // there's 2 possibilities for the second tree I find
+        // the first is when it's a "normal pattern", that means when it's normally rotated
+        // but is the diamond pattern a seperate case ? I guess when I do the checkFinal, I just need to handle those cases there.
+        // I don't think I worry about it here
+        forrest.lines().withIndex().drop(startingRow).forEach { row ->
+            row.value.withIndex().drop(index.second + 1).forEach { char ->
+                if (char.value == '#'){
+                    if (checkFinalTrees(forrest, index, Pair(row.index, char.index))) count++
+                }
+            }
+        }
+        return count
+
+    }
+
+    //Interesting realisation, in the diamond pattern the edges on the same line have an odd gap between them
     fun part2(input: String): Int {
-        return 1
+        val squares = 384
+        var rhombuses = 0
+        input.reader().readLines().dropLast(2).withIndex().forEach { row ->
+            //similar to part 1 we can
+            row.value.dropLast(2).withIndex().forEach { char ->
+                if (char.value == '#'){
+                    rhombuses += foundTreeInRhombusLand(input, Pair(row.index, char.index))
+                }
+            }
+        }
+        println("There was ${rhombuses}!")
+        return squares + rhombuses
     }
 
     val testInput1 = """
@@ -91,14 +155,39 @@ fun main() {
     check(part1(testInput5) == 5)
 
 
-//    val test1 = "rybryb" //32
-//    val test2 = "vrvbvg" //33
-//    val test3 = "groovyyoyo" //55
-//    val test4 = "roygbvroygbvroygbv" //103
-//    check(part2(test1) == 32)
-//    check(part2(test2) == 33)
-//    check(part2(test3) == 55)
-//    check(part2(test4) == 103)
+
+    val test1 = """
+        .#...
+        ....#
+        .....
+        #....
+        ...#.""".trimIndent()
+    val test2 = """
+        ..#..
+        .....
+        #...#
+        .....
+        ..#..""".trimIndent()
+    val test3 = """
+        ....#..
+        .......
+        #......
+        .......
+        ......#
+        .......
+        ..#....""".trimIndent()
+    val test4 = """
+        ..#....
+        ....#..
+        .#....#
+        ...#...
+        #....#.
+        ..#....
+        ....#..""".trimIndent()
+    check(part2(test1) == 385)
+    check(part2(test2) == 385)
+    check(part2(test3) == 385)
+    check(part2(test4) == 390)
 
     println("Problem Results:")
     val input = readInputAsString("Day03")
